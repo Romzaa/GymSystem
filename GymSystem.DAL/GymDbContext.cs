@@ -1,5 +1,6 @@
 ﻿using GymSystem.DAL.Enums;
 using GymSystem.DAL.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -8,7 +9,7 @@ using System.Text;
 
 namespace GymSystem.DAL
 {
-    public class GymDbContext : DbContext
+    public class GymDbContext : IdentityDbContext<ApplicationUser>
     {
 
         public GymDbContext( DbContextOptions<GymDbContext> options ) : base( options ) 
@@ -18,6 +19,8 @@ namespace GymSystem.DAL
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder);
+
             modelBuilder.HasSequence<int>("PersonSequence")
                 .StartsAt(1)
                 .IncrementsBy(1);
@@ -25,13 +28,13 @@ namespace GymSystem.DAL
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
 
-            #region SEEDING...
+            modelBuilder.Entity<ApplicationUser>(etb =>
+            {
+                etb.Property(u => u.FirstName).HasMaxLength(50);
+                etb.Property(u => u.LastName).HasMaxLength(50);
+            });
 
-            // SEEDING PLANS .....
-            modelBuilder.Entity<Plan>().HasData(
-                new Plan { Id = 1, Name = "Basic Plan", Price = 50, DurationDays = 30, Description = "Access to gym equipment during staffed hours", IsActive = true },
-                new Plan { Id = 2, Name = "Premium Plan", Price = 100, DurationDays = 60, Description = "Access to all gym equipment and classes", IsActive = false }
-            );
+            #region SEEDING...
 
             // SEEDING CATEGORIES .......
             modelBuilder.Entity<Category> ().HasData(
@@ -48,6 +51,7 @@ namespace GymSystem.DAL
 
         public DbSet<Member> Members { get; set; }
         public DbSet<Membership> Memberships { get; set; }
+        public DbSet<Booking> Bookings { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Trainer> Trainers { get; set; }
         public DbSet<Plan> Plans { get; set; }
